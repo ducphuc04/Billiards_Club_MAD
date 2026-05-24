@@ -1,0 +1,17 @@
+[project]
+name = "mobile-ai"
+version = "0.1.0"
+description = "AI Forecasting service for Mobile App using Prophet"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "prophet",
+    "pandas",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest",
+]

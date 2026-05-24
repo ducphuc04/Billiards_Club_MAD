@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/sttTitlePanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/white"
+            android:orientation="horizontal"
+            android:padding="16dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/statisticsIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_role_choose"
+                android:backgroundTint="@color/stt_ic_bg_blue"
+                android:contentDescription="@string/stt_icon"
+                android:padding="12dp"
+                android:src="@drawable/ic_statistic_corner"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/statisticsTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="@string/stt_title"
+                android:textColor="@color/stt_text_black"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:layout_constraintStart_toEndOf="@id/statisticsIcon"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/statisticsSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="@string/stt_subtitle"
+                android:textColor="@color/stt_text_gray"
+                android:textSize="14sp"
+                app:layout_constraintStart_toEndOf="@id/statisticsIcon"
+                app:layout_constraintTop_toBottomOf="@id/statisticsTitle" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <View
+            android:id="@+id/divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/stroke_gray"
+            app:layout_constraintTop_toBottomOf="@id/sttTitlePanel" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/sttBodyPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/stt_bg_screen"
+            android:padding="16dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/divider">
+
+
+            <TableLayout
+                android:id="@+id/tableLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:stretchColumns="*"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <TableRow android:layout_marginBottom="6dp">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/revenueCard"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="@color/white"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/stroke_gray"
+                        app:strokeWidth="1dp">
+
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:paddingHorizontal="17dp"
+                            android:paddingTop="17dp"
+                            android:paddingBottom="10dp">
+
+                            <ImageView
+                                android:id="@+id/revenueIcon"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:background="@drawable/bg_stt_icon"
+                                android:backgroundTint="@color/stt_ic_bg_green"
+                                android:contentDescription="@string/stt_revenue_icon"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_revenue"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/revenueText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginStart="1.5dp"
+                                android:padding="6.5dp"
+                                android:text="@string/stt_revenue_card_title"
+                                android:textColor="@color/stt_text_gray"
+                                android:textSize="12sp"
+                                app:layout_constraintStart_toEndOf="@+id/revenueIcon"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/revenueDetailText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="2.580.000đ"
+                                android:textColor="@color/stt_text_black"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/revenueText" />
+
+                            <TextView
+                                android:id="@+id/revenueSubDetailText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="+12.5% so với tuần trước"
+                                android:textColor="@color/text_green"
+                                android:textSize="12sp"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/revenueDetailText" />
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/playtimeCard"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="@color/white"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/stroke_gray"
+                        app:strokeWidth="1dp">
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:paddingHorizontal="17dp"
+                            android:paddingTop="17dp"
+                            android:paddingBottom="10dp">
+
+                            <ImageView
+                                android:id="@+id/playtimeIcon"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:background="@drawable/bg_stt_icon"
+                                android:backgroundTint="@color/stt_ic_bg_blue"
+                                android:contentDescription="@string/stt_playtime_icon"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_time"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent"
+                                app:tint="@color/primary_blue" />
+
+                            <TextView
+                                android:id="@+id/playtimeText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginStart="1.5dp"
+                                android:padding="6.5dp"
+                                android:text="@string/stt_playtime_card_title"
+                                android:textColor="@color/stt_text_gray"
+                                android:textSize="12sp"
+                                app:layout_constraintStart_toEndOf="@+id/playtimeIcon"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/playtimeDetailText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="2.0h"
+                                android:textColor="@color/stt_text_black"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/playtimeText" />
+
+                            <TextView
+                                android:id="@+id/playtimeSubDetailText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="+8.3% so với tuần trước"
+                                android:textColor="@color/stt_text_blue"
+                                android:textSize="12sp"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/playtimeDetailText" />
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </TableRow>
+
+                <TableRow android:layout_marginTop="6dp">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/growthCard"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="@color/white"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/stroke_gray"
+                        app:strokeWidth="1dp">
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:paddingHorizontal="17dp"
+                            android:paddingTop="17dp"
+                            android:paddingBottom="10dp">
+
+                            <ImageView
+                                android:id="@+id/growthIcon"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:background="@drawable/bg_stt_icon"
+                                android:backgroundTint="@color/stt_ic_bg_purple"
+                                android:contentDescription="@string/stt_growth_icon"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_growth"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/growthText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginStart="1.5dp"
+                                android:padding="6.5dp"
+                                android:text="@string/stt_growth_card_title"
+                                android:textColor="@color/stt_text_gray"
+                                android:textSize="12sp"
+                                app:layout_constraintStart_toEndOf="@+id/growthIcon"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/growthDetailText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="5.1%"
+                                android:textColor="@color/stt_text_black"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/growthText" />
+
+                            <TextView
+                                android:id="@+id/growthSubDetailText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="+5.1% so với tuần trước"
+                                android:textColor="@color/stt_text_purple"
+                                android:textSize="12sp"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/growthDetailText" />
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/tableRateCard"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="@color/white"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/stroke_gray"
+                        app:strokeWidth="1dp">
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:paddingHorizontal="17dp"
+                            android:paddingTop="17dp"
+                            android:paddingBottom="10dp">
+
+                            <ImageView
+                                android:id="@+id/tableRateIcon"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:background="@drawable/bg_stt_icon"
+                                android:backgroundTint="@color/stt_ic_bg_orange"
+                                android:contentDescription="@string/stt_table_rate_icon"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_table_rate"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/tableRateText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginStart="1.5dp"
+                                android:padding="6.5dp"
+                                android:text="@string/stt_table_rate_card_title"
+                                android:textColor="@color/stt_text_gray"
+                                android:textSize="12sp"
+                                app:layout_constraintStart_toEndOf="@+id/tableRateIcon"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/tableRateDetailText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="3/8"
+                                android:textColor="@color/stt_text_black"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/tableRateText" />
+
+                            <TextView
+                                android:id="@+id/tableRateSubDetailText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="38% công suất"
+                                android:textColor="@color/stt_text_orange"
+                                android:textSize="12sp"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/tableRateDetailText" />
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </TableRow>
+
+            </TableLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/revenueChartCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tableLayout"
+                app:strokeColor="@color/stroke_gray"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="17dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stt_revenue_chart_card_title"
+                        android:textColor="@color/stt_text_black"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/chartFilter"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:paddingVertical="7dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/filterWeek"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="3dp"
+                            android:layout_weight="1"
+                            android:backgroundTint="@color/selector_role_bg"
+                            android:checkable="true"
+                            android:text="@string/stt_filter_week"
+                            android:textAllCaps="false"
+                            android:textColor="@color/filter_button_text"
+                            android:textSize="12sp"
+                            app:cornerRadius="99dp"
+                            app:strokeColor="@color/primary_blue"
+                            app:strokeWidth="1dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/filterMonth"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="3dp"
+                            android:layout_weight="1"
+                            android:backgroundTint="@color/selector_role_bg"
+                            android:checkable="true"
+                            android:text="@string/stt_filter_month"
+                            android:textAllCaps="false"
+                            android:textColor="@color/filter_button_text"
+                            android:textSize="12sp"
+                            app:cornerRadius="99dp"
+                            app:strokeColor="@color/primary_blue"
+                            app:strokeWidth="1dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/filterYear"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="3dp"
+                            android:layout_weight="1"
+                            android:backgroundTint="@color/selector_role_bg"
+                            android:checkable="true"
+                            android:text="@string/stt_filter_year"
+                            android:textAllCaps="false"
+                            android:textColor="@color/filter_button_text"
+                            android:textSize="12sp"
+                            app:cornerRadius="99dp"
+                            app:strokeColor="@color/primary_blue"
+                            app:strokeWidth="1dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/filterAll"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:layout_weight="1"
+                            android:backgroundTint="@color/selector_role_bg"
+                            android:checkable="true"
+                            android:text="@string/stt_filter_all"
+                            android:textAllCaps="false"
+                            android:textColor="@color/filter_button_text"
+                            android:textSize="12sp"
+                            app:cornerRadius="99dp"
+                            app:strokeColor="@color/primary_blue"
+                            app:strokeWidth="1dp" />
+
+                    </LinearLayout>
+
+                    <com.github.mikephil.charting.charts.LineChart
+                        android:id="@+id/revenueChart"
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:layout_marginTop="16dp" />
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <FrameLayout
+                android:id="@+id/billDetailNavigationCard"
+                android:layout_height="70dp"
+                android:layout_width="match_parent"
+                android:background="@drawable/bill_detail_card"
+                android:layout_marginTop="16dp"
+                android:focusable="true"
+                android:clickable="true"
+                app:layout_constraintTop_toBottomOf="@id/revenueChartCard" />
+
+            <FrameLayout
+                android:id="@+id/topOrderNavigationCard"
+                app:layout_constraintTop_toBottomOf="@id/billDetailNavigationCard"
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/top_order_card"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

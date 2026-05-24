@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="primary_blue">#2196F3</color>
+    <color name="text_gray">#757575</color>
+    <color name="bg_white">#FFFFFF</color>
+    <color name="bg_input">#FFFFFF</color>
+    <color name="text_title">#1D1D1D</color>
+    <color name="card_red">#E53935</color>
+    <color name="blue_date">#EBF2FF</color>
+    <color name="bg_screen">#F5F7FA</color>
+    <color name="text_green">#4CAF50</color>
+    <color name="bg_icon_light">#E3EDFD</color>
+    <color name="bg_tag">#F0F4F8</color>
+    <color name="help">#EAB308</color>
+    <color name="stroke_blue">#88006EE9</color>
+    <color name="home_color">#F1F5F9</color>
+    <color name="badge_empty">#22C55E</color>
+    <color name="badge">#E8F5E9</color>
+    <color name="different_white">#F5F7FA</color>
+    <color name="gray_2">#9E9E9E</color>
+    <color name="alert">#FEE2E2</color>
+    <color name="blue">#2962FF</color>
+    <color name="text_dark_slate">#0F172A</color>
+    <color name="divider_gray">#F5F5F5</color>
+    <color name="bg_light_gray">#F8F9FA</color>
+    <color name="table_playing_text">#1A237E</color>
+
+    <color name="table_empty_bg">#8822C55E</color>
+    <color name="table_empty_text">#9AA6B8</color>
+
+    <color name="table_maintenance_bg">#88FF9800</color>
+    <color name="table_maintenance_text">#FF9800</color>
+    <color name="empty_table">#4CAF50</color>
+    <color name="light_blue_400">#FF29B6F6</color>
+    <color name="light_blue_600">#FF039BE5</color>
+    <color name="gray_400">#FFBDBDBD</color>
+    <color name="gray_600">#FF757575</color>
+
+    <!--    STATISTICS COLORS-->
+    <color name="stroke_gray">#E5E7EB</color>
+    <color name="stt_bg_screen">#F9FAFB</color>
+    <color name="stt_text_gray">#6A7282</color>
+    <color name="stt_text_black">#101828</color>
+    <color name="stt_text_blue">#155DFC</color>
+    <color name="stt_text_purple">#9810FA</color>
+    <color name="stt_text_orange">#F54900</color>
+    <color name="stt_ic_bg_blue">#DBEAFE</color>
+    <color name="stt_ic_bg_green">#DCFCE7</color>
+    <color name="stt_ic_bg_purple">#F3E8FF</color>
+    <color name="stt_ic_bg_orange">#FFEDD4</color>
+</resources>
