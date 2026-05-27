@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Điều phối trạng thái CRUD voucher và danh sách voucher dành cho bước thanh toán. */
 @HiltViewModel
 class VoucherViewModel @Inject constructor(
     private val getActiveVouchersUseCase: GetActiveVouchersUseCase,
@@ -29,15 +30,15 @@ class VoucherViewModel @Inject constructor(
     private val deleteVoucherUseCase: DeleteVoucherUseCase
 ) : ViewModel() {
 
-    // Lắng nghe danh sách Voucher
+    // Danh sách voucher đang hiển thị hoặc kết quả lọc theo tổng hóa đơn.
     private val _vouchersState = MutableStateFlow<Resource<List<Voucher>>?>(null)
     val vouchersState: StateFlow<Resource<List<Voucher>>?> = _vouchersState.asStateFlow()
 
-    // Lắng nghe chi tiết Voucher
+    // Chi tiết voucher phục vụ form chỉnh sửa.
     private val _voucherDetailState = MutableStateFlow<Resource<Voucher>?>(null)
     val voucherDetailState: StateFlow<Resource<Voucher>?> = _voucherDetailState.asStateFlow()
 
-    // Trạng thái các Action: Create / Update / Delete
+    // Trạng thái thao tác tạo, sửa hoặc xóa để giao diện thông báo kết quả.
     private val _actionState = MutableStateFlow<Resource<Any>?>(null)
     val actionState: StateFlow<Resource<Any>?> = _actionState.asStateFlow()
 
@@ -45,6 +46,7 @@ class VoucherViewModel @Inject constructor(
         loadActiveVouchers()
     }
 
+    /** Tải voucher active còn khả dụng từ backend. */
     fun loadActiveVouchers() {
         viewModelScope.launch {
             getActiveVouchersUseCase().collect { result ->
@@ -53,6 +55,7 @@ class VoucherViewModel @Inject constructor(
         }
     }
 
+    /** Tải chi tiết một voucher cho màn chỉnh sửa. */
     fun getVoucherById(id: Long) {
         viewModelScope.launch {
             getVoucherByIdUseCase(id).collect { result ->
@@ -61,6 +64,7 @@ class VoucherViewModel @Inject constructor(
         }
     }
 
+    /** Tạo voucher và làm mới danh sách khi thành công. */
     fun createVoucher(param: CreateVoucherParam) {
         viewModelScope.launch {
             createVoucherUseCase(param).collect { result ->
@@ -72,6 +76,7 @@ class VoucherViewModel @Inject constructor(
         }
     }
 
+    /** Cập nhật voucher và làm mới danh sách khi thành công. */
     fun updateVoucher(param: UpdateVoucherParam) {
         viewModelScope.launch {
             updateVoucherUseCase(param).collect { result ->
@@ -83,6 +88,7 @@ class VoucherViewModel @Inject constructor(
         }
     }
 
+    /** Xóa mềm voucher và làm mới danh sách khi thành công. */
     fun deleteVoucher(id: Long) {
         viewModelScope.launch {
             deleteVoucherUseCase(id).collect { result ->
@@ -94,7 +100,7 @@ class VoucherViewModel @Inject constructor(
         }
     }
 
-    // Dùng để validate list voucher cho người dùng khi chuẩn bị thanh toán
+    /** Lọc voucher theo tổng hóa đơn khi contract API validate đã được đồng nhất. */
     fun validateVouchers(totalBillAmount: Double) {
         viewModelScope.launch {
             validateVouchersUseCase(totalBillAmount).collect { result ->
@@ -103,6 +109,7 @@ class VoucherViewModel @Inject constructor(
         }
     }
 
+    /** Xóa trạng thái action đã xử lý khỏi luồng quan sát của UI. */
     fun resetActionState() {
         _actionState.value = null
     }

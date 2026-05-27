@@ -11,7 +11,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-// Đã cập nhật format thêm SSSZ để khớp 100% với Spring Boot LocalDateTime khi có JsonFormat
+/** Định dạng thời gian từ model mobile thành chuỗi gửi qua request hóa đơn. */
 private fun Date?.toIsoString(): String? {
     if (this == null) return null
     val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
@@ -19,6 +19,7 @@ private fun Date?.toIsoString(): String? {
     return sdf.format(this)
 }
 
+/** Ánh xạ hóa đơn backend và chi tiết order sang dữ liệu hiển thị thanh toán. */
 fun InvoiceDto.toDomain(): Invoice {
     return Invoice(
         id = this.id ?: 0,
@@ -40,6 +41,7 @@ fun InvoiceDto.toDomain(): Invoice {
     )
 }
 
+/** Tạo request mở bàn/hóa đơn từ model domain. */
 fun CreateInvoiceParam.toDto(): CreateInvoiceRequest {
     return CreateInvoiceRequest(
         startTime = this.startTime.toIsoString(),
@@ -55,6 +57,10 @@ fun CreateInvoiceParam.toDto(): CreateInvoiceRequest {
     )
 }
 
+/**
+ * Tạo request chốt hóa đơn; backend hiện chỉ dùng id, phương thức, voucher,
+ * nhân viên và bàn rồi tự tính lại các khoản tiền.
+ */
 fun UpdateInvoiceParam.toDto(): UpdateInvoiceRequest {
     return UpdateInvoiceRequest(
         id = this.id,

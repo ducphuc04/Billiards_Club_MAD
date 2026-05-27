@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Điều phối danh sách và thao tác vòng đời hóa đơn ngoài màn thanh toán trực tiếp. */
 @HiltViewModel
 class InvoiceViewModel @Inject constructor(
     private val getInvoicesUseCase: GetInvoicesUseCase,
@@ -32,6 +33,7 @@ class InvoiceViewModel @Inject constructor(
     private val _actionState = MutableStateFlow<Resource<Any>?>(null)
     val actionState: StateFlow<Resource<Any>?> = _actionState.asStateFlow()
 
+    /** Tải toàn bộ hóa đơn hiển thị cho màn danh sách. */
     fun loadInvoices() {
         viewModelScope.launch {
             getInvoicesUseCase().collect { result ->
@@ -40,6 +42,7 @@ class InvoiceViewModel @Inject constructor(
         }
     }
 
+    /** Tải chi tiết hóa đơn được chọn. */
     fun getInvoiceById(id: Int) {
         viewModelScope.launch {
             getInvoiceByIdUseCase(id).collect { result ->
@@ -48,6 +51,7 @@ class InvoiceViewModel @Inject constructor(
         }
     }
 
+    /** Mở hóa đơn và cập nhật lại danh sách khi thành công. */
     fun createInvoice(param: CreateInvoiceParam) {
         viewModelScope.launch {
             createInvoiceUseCase(param).collect { result ->
@@ -59,6 +63,7 @@ class InvoiceViewModel @Inject constructor(
         }
     }
 
+    /** Cập nhật/chốt hóa đơn và cập nhật lại danh sách khi thành công. */
     fun updateInvoice(param: UpdateInvoiceParam) {
         viewModelScope.launch {
             updateInvoiceUseCase(param).collect { result ->
@@ -70,6 +75,7 @@ class InvoiceViewModel @Inject constructor(
         }
     }
 
+    /** Xóa mềm hóa đơn và cập nhật lại danh sách khi thành công. */
     fun deleteInvoice(id: Int) {
         viewModelScope.launch {
             deleteInvoiceUseCase(id).collect { result ->
@@ -81,6 +87,7 @@ class InvoiceViewModel @Inject constructor(
         }
     }
 
+    /** Xóa trạng thái action đã được màn hình xử lý. */
     fun resetActionState() {
         _actionState.value = null
     }

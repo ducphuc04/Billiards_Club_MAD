@@ -12,10 +12,14 @@ import com.example.billiard.domain.model.VietQr
 import com.example.billiard.domain.repository.BankRepository
 import javax.inject.Inject
 
+/**
+ * Chuyển các API ngân hàng/VietQR sang model domain và chuẩn hóa lỗi qua [safeApiCall].
+ */
 class BankRepositoryImpl @Inject constructor(
     private val api: BankApiService
 ) : BaseRepository(), BankRepository {
 
+    /** Tải danh sách tài khoản hiển thị trong trang quản trị ngân hàng. */
     override suspend fun getBanks(): Resource<List<Bank>> {
         return safeApiCall(
             apiCall = { api.getBanks() },
@@ -23,6 +27,7 @@ class BankRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Gửi thông tin tài khoản mới đến backend. */
     override suspend fun createBank(param: CreateBankParam): Resource<Bank> {
         return safeApiCall(
             apiCall = { api.createBank(param.toDto()) },
@@ -30,6 +35,7 @@ class BankRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Cập nhật tài khoản, bao gồm thao tác chọn tài khoản active. */
     override suspend fun updateBank(param: UpdateBankParam): Resource<Bank> {
         return safeApiCall(
             apiCall = { api.updateBank(param.toDto()) },
@@ -37,6 +43,7 @@ class BankRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Yêu cầu backend xóa mềm tài khoản ngân hàng. */
     override suspend fun deleteBank(bankId: Int): Resource<String> {
         return safeApiCall(
             apiCall = { api.deleteBank(bankId) },
@@ -44,16 +51,18 @@ class BankRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun getVietQr(id: Int): Resource<VietQr> {
+    /** Lấy ảnh VietQR của một hóa đơn; backend tự chọn tài khoản active. */
+    override suspend fun getVietQr(invoiceId: Int): Resource<VietQr> {
         return safeApiCall(
-            apiCall = { api.getVietQr(id) },
+            apiCall = { api.getVietQr(invoiceId) },
             mapper = { it.toDomain() }
         )
     }
 
+    /** Lấy tài khoản active để kiểm tra hệ thống đã cấu hình nhận QR. */
     override suspend fun getActive(): Resource<Bank> {
         return safeApiCall(
-            apiCall = { api.getActivce() },
+            apiCall = { api.getActive() },
             mapper = { it.toDomain() }
         )
     }

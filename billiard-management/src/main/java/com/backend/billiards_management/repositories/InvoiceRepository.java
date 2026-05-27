@@ -9,11 +9,18 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** Truy vấn dữ liệu hóa đơn phục vụ thanh toán và báo cáo lịch sử. */
 @Repository
 public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
+    /** Danh sách hóa đơn chưa xóa mềm. */
     List<Invoice> findByDeletedFalse();
+
+    /** Danh sách hóa đơn chưa xóa theo trạng thái thanh toán. */
     List<Invoice> findByStatusAndDeletedFalse(PaymentStatus status);
+
+    /** Danh sách hóa đơn chưa xóa do một nhân viên thực hiện. */
     List<Invoice> findByEmployeeAndDeletedFalse(Employee employee);
 
+    /** Danh sách hóa đơn bắt đầu trong khoảng thời gian được yêu cầu. */
     List<Invoice> findByDeletedFalseAndStartTimeBetween(LocalDateTime startTime, LocalDateTime startTime2);
 }

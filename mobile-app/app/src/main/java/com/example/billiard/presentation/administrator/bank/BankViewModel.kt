@@ -16,6 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * Trạng thái giao diện quản trị tài khoản ngân hàng.
+ *
+ * Điều phối tải danh sách, CRUD tài khoản và tải VietQR theo hóa đơn khi được yêu cầu.
+ */
 @HiltViewModel
 class BankViewModel @Inject constructor(
     private val getBanksUseCase: GetBanksUseCase,
@@ -38,6 +43,7 @@ class BankViewModel @Inject constructor(
         loadBanks()
     }
 
+    /** Tải lại danh sách tài khoản chưa xóa để cập nhật RecyclerView. */
     fun loadBanks() {
         viewModelScope.launch {
             getBanksUseCase().collect { result ->
@@ -46,6 +52,7 @@ class BankViewModel @Inject constructor(
         }
     }
 
+    /** Tạo tài khoản rồi tải lại danh sách sau khi backend phản hồi thành công. */
     fun createBank(param: CreateBankParam) {
         viewModelScope.launch {
             createBankUseCase(param).collect { result ->
@@ -58,6 +65,7 @@ class BankViewModel @Inject constructor(
         }
     }
 
+    /** Cập nhật tài khoản, thường dùng để chọn tài khoản mặc định nhận QR. */
     fun updateBank(param: UpdateBankParam) {
         viewModelScope.launch {
             updateBankUseCase(param).collect { result ->
@@ -70,6 +78,7 @@ class BankViewModel @Inject constructor(
         }
     }
 
+    /** Xóa mềm tài khoản và tải lại danh sách. */
     fun deleteBank(id: Int) {
         viewModelScope.launch {
             deleteBankUseCase(id).collect { result ->
@@ -82,14 +91,16 @@ class BankViewModel @Inject constructor(
         }
     }
 
-    fun getVietQr(id: Int) {
+    /** Tải mã QR theo mã hóa đơn; tài khoản nhận tiền được backend chọn từ bank active. */
+    fun getVietQr(invoiceId: Int) {
         viewModelScope.launch {
-            getVietQrUseCase(id).collect { result ->
+            getVietQrUseCase(invoiceId).collect { result ->
                 _vietQrState.value = result
             }
         }
     }
 
+    /** Xóa trạng thái action đã hiển thị để Toast không xuất hiện lại. */
     fun resetActionState() {
         _actionState.value = null
     }

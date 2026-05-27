@@ -7,6 +7,7 @@ import com.example.billiard.domain.model.CreateVoucherParam
 import com.example.billiard.domain.model.UpdateVoucherParam
 import com.example.billiard.domain.model.Voucher
 
+/** Ánh xạ voucher response vào model dùng cho danh sách và chọn giảm giá. */
 fun VoucherDto.toDomain(): Voucher {
     return Voucher(
         id = this.id ?: 0L,
@@ -22,6 +23,7 @@ fun VoucherDto.toDomain(): Voucher {
     )
 }
 
+/** Ánh xạ form tạo voucher sang request backend. */
 fun CreateVoucherParam.toDto(): CreateVoucherRequest {
     return CreateVoucherRequest(
         voucherType = this.voucherType,
@@ -36,6 +38,7 @@ fun CreateVoucherParam.toDto(): CreateVoucherRequest {
     )
 }
 
+/** Ánh xạ các trường voucher cho phép chỉnh sửa sang request backend. */
 fun UpdateVoucherParam.toDto(): UpdateVoucherRequest {
     return UpdateVoucherRequest(
         status = this.status,

@@ -11,10 +11,12 @@ import com.example.billiard.domain.model.Voucher
 import com.example.billiard.domain.repository.VoucherRepository
 import javax.inject.Inject
 
+/** Repository triển khai các thao tác voucher và ánh xạ payload API sang model domain. */
 class VoucherRepositoryImpl @Inject constructor(
     private val api: VoucherApiService
 ) : BaseRepository(), VoucherRepository {
 
+    /** Tải các voucher active từ backend. */
     override suspend fun getActiveVouchers(): Resource<List<Voucher>> {
         return safeApiCall(
             apiCall = { api.getActiveVouchers() },
@@ -22,6 +24,7 @@ class VoucherRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Tải chi tiết voucher phục vụ trang chỉnh sửa. */
     override suspend fun getVoucherById(voucherId: Long): Resource<Voucher> {
         return safeApiCall(
             apiCall = { api.getVoucherById(voucherId) },
@@ -29,6 +32,7 @@ class VoucherRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Tạo voucher theo dữ liệu nhập ở màn quản trị. */
     override suspend fun createVoucher(param: CreateVoucherParam): Resource<Voucher> {
         return safeApiCall(
             apiCall = { api.createVoucher(param.toDto()) },
@@ -36,6 +40,7 @@ class VoucherRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Lưu thay đổi đối với voucher có sẵn. */
     override suspend fun updateVoucher(param: UpdateVoucherParam): Resource<Voucher> {
         return safeApiCall(
             apiCall = { api.updateVoucher(param.id, param.toDto()) },
@@ -43,6 +48,10 @@ class VoucherRepositoryImpl @Inject constructor(
         )
     }
 
+    /**
+     * Gọi API lọc voucher theo tổng hóa đơn; phụ thuộc vào việc thống nhất lại
+     * HTTP method/query-body contract giữa mobile và backend.
+     */
     override suspend fun validateVouchers(totalBillAmount: Double): Resource<List<Voucher>> {
         return safeApiCall(
             apiCall = { api.validateVouchers(totalBillAmount) },
@@ -50,6 +59,7 @@ class VoucherRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Xóa mềm voucher khỏi backend. */
     override suspend fun deleteVoucher(voucherId: Long): Resource<String> {
         return safeApiCall(
             apiCall = { api.deleteVoucher(voucherId) },

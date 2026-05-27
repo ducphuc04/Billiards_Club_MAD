@@ -14,9 +14,10 @@ import com.example.billiard.presentation.adapter.VoucherAdapter
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
+/** Danh sách voucher để nhân viên chọn áp vào hóa đơn đang thanh toán. */
 class VoucherBottomSheet(
     private val voucherList: List<Voucher>,
-    private val currentlySelectedId: Long? = null, // Đã đổi sang Long
+    private val currentlySelectedId: Long? = null,
     private val onVoucherSelected: (Voucher) -> Unit
 ) : BottomSheetDialogFragment() {
 
@@ -49,6 +50,7 @@ class VoucherBottomSheet(
         setupRecyclerView()
     }
 
+    /** Hiển thị danh sách voucher và trả voucher được chọn về [PaymentFragment]. */
     private fun setupRecyclerView() {
         voucherAdapter = VoucherAdapter { selectedVoucher ->
             onVoucherSelected(selectedVoucher)

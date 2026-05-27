@@ -11,10 +11,12 @@ import com.example.billiard.domain.model.UpdateInvoiceParam
 import com.example.billiard.domain.repository.InvoiceRepository
 import javax.inject.Inject
 
+/** Repository điều phối REST API hóa đơn và model dùng trong giao diện thanh toán. */
 class InvoiceRepositoryImpl @Inject constructor(
     private val api: InvoiceApiService
 ) : BaseRepository(), InvoiceRepository {
 
+    /** Tải danh sách hóa đơn. */
     override suspend fun getInvoices(): Resource<List<Invoice>> {
         return safeApiCall(
             apiCall = { api.getInvoices() },
@@ -22,6 +24,7 @@ class InvoiceRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Tải chi tiết/tổng tiền xem trước của hóa đơn. */
     override suspend fun getInvoiceById(invoiceId: Int): Resource<Invoice> {
         return safeApiCall(
             apiCall = { api.getInvoiceById(invoiceId) },
@@ -29,6 +32,7 @@ class InvoiceRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Mở hóa đơn sử dụng bàn mới. */
     override suspend fun createInvoice(param: CreateInvoiceParam): Resource<Invoice> {
         return safeApiCall(
             apiCall = { api.createInvoice(param.toDto()) },
@@ -36,6 +40,7 @@ class InvoiceRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Chốt hóa đơn và nhận kết quả tiền đã được backend tính lại. */
     override suspend fun updateInvoice(param: UpdateInvoiceParam): Resource<Invoice> {
         return safeApiCall(
             apiCall = { api.updateInvoice(param.toDto()) },
@@ -43,6 +48,7 @@ class InvoiceRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Xóa mềm hóa đơn khỏi backend. */
     override suspend fun deleteInvoice(invoiceId: Int): Resource<String> {
         return safeApiCall(
             apiCall = { api.deleteInvoice(invoiceId) },

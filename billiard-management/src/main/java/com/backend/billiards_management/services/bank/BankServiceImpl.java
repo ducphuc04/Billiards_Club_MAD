@@ -16,12 +16,19 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Triển khai CRUD ngân hàng và quy tắc chỉ một tài khoản được chọn để nhận tiền.
+ */
 @Service
 @RequiredArgsConstructor
 public class BankServiceImpl implements BankService {
 
     private final BankRepository bankRepository;
 
+    /**
+     * Lưu một tài khoản mới. Trạng thái active luôn được khởi tạo là {@code false}
+     * để thao tác tạo mới không tự đổi tài khoản nhận tiền hiện tại.
+     */
     @Override
     @Transactional
     public BankRes createBank(CreateBankReq req) {
@@ -39,6 +46,9 @@ public class BankServiceImpl implements BankService {
         return mapToRes(savedBank);
     }
 
+    /**
+     * Cập nhật tài khoản; nếu chuyển sang active thì vô hiệu hóa các tài khoản active trước đó.
+     */
     @Override
     @Transactional
     public BankRes updateBank(UpdateBankReq req) {
@@ -69,6 +79,7 @@ public class BankServiceImpl implements BankService {
         return mapToRes(updatedBank);
     }
 
+    /** Lấy chi tiết tài khoản hợp lệ và loại bỏ trường hợp đã xóa mềm. */
     @Override
     public BankRes getBankById(int id) {
         Bank bank = bankRepository.findById(id)
@@ -82,6 +93,7 @@ public class BankServiceImpl implements BankService {
         return mapToRes(bank);
     }
 
+    /** Lấy danh sách tài khoản còn hiển thị trên màn quản trị. */
     @Override
     public List<BankRes> getAllBanks() {
         List<Bank> banks = bankRepository.findByDeletedFalse();
@@ -92,6 +104,7 @@ public class BankServiceImpl implements BankService {
         return bankResList;
     }
 
+    /** Xóa mềm tài khoản và tắt trạng thái active để QR không dùng tài khoản đã xóa. */
     @Override
     @Transactional
     public void deleteBank(int id) {
@@ -108,6 +121,7 @@ public class BankServiceImpl implements BankService {
         bankRepository.save(bank);
     }
 
+    /** Tìm tài khoản active chưa bị xóa để cung cấp cho bước thanh toán. */
     @Override
     public BankRes getActiveBank() {
         Bank bank = bankRepository.findByBankStatusAndDeletedFalse(true);
@@ -117,6 +131,10 @@ public class BankServiceImpl implements BankService {
         return mapToRes(bank);
     }
 
+    /**
+     * Tắt trạng thái active trên mọi tài khoản còn tồn tại trước khi kích hoạt tài khoản mới.
+     * Phương thức chạy trong transaction của {@link #updateBank(UpdateBankReq)}.
+     */
     private void deactivateAllBanks() {
         List<Bank> activeBanks = bankRepository.findByDeletedFalse();
         for (Bank b : activeBanks) {
@@ -127,6 +145,7 @@ public class BankServiceImpl implements BankService {
         }
     }
 
+    /** Chuyển entity lưu trữ thành DTO trả về cho API. */
     private BankRes mapToRes(Bank bank) {
         return BankRes.builder()
                 .id(bank.getId())

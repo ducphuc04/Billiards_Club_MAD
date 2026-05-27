@@ -9,6 +9,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 
+/**
+ * Payload voucher trả về client.
+ *
+ * <p>Response hiện không khai báo id của voucher; client cần id để cập nhật,
+ * xóa hoặc gắn voucher vào hóa đơn nên contract này cần được hoàn thiện.</p>
+ */
 @Data
 @Builder
 @NoArgsConstructor

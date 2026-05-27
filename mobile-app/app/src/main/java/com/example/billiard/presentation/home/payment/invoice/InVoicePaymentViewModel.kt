@@ -15,30 +15,36 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * Điều phối bước hiển thị QR và gửi yêu cầu chốt hóa đơn sau khi khách thanh toán.
+ */
 @HiltViewModel
 class InVoicePaymentViewModel @Inject constructor(
     private val updateInvoiceStatusUseCase: UpdateInvoiceUseCase,
     private val getVietQrUseCase: GetVietQrUseCase
 ) : ViewModel() {
 
-    // Trạng thái load ảnh QR (giả định UseCase trả về chuỗi String là URL)
+    // Trạng thái ảnh QR gồm chuỗi QR và URL ảnh Cloudinary trả về từ backend.
     private val _qrState = MutableStateFlow<Resource<VietQr>?>(null)
     val qrState: StateFlow<Resource<VietQr>?> = _qrState.asStateFlow()
 
-    // Trạng thái cập nhật hóa đơn
+    // Trạng thái chốt hóa đơn, dùng để điều hướng khi bàn được đóng thành công.
     private val _paymentState = MutableStateFlow<Resource<Invoice>?>(null)
     val paymentState: StateFlow<Resource<Invoice>?> = _paymentState.asStateFlow()
 
-    fun loadQrCode(bankId: Int) {
+    /**
+     * Tải QR theo hóa đơn. Endpoint backend nhận invoiceId và tự chọn bank active.
+     */
+    fun loadQrCode(invoiceId: Int) {
         viewModelScope.launch {
             _qrState.value = Resource.Loading
-            // Truyền duy nhất bankId theo đúng yêu cầu API
-            getVietQrUseCase(bankId).collect { result ->
+            getVietQrUseCase(invoiceId).collect { result ->
                 _qrState.value = result
             }
         }
     }
 
+    /** Gửi lựa chọn voucher/phương thức thanh toán để backend chốt hóa đơn. */
     fun completePayment(param: UpdateInvoiceParam) {
         viewModelScope.launch {
             _paymentState.value = Resource.Loading

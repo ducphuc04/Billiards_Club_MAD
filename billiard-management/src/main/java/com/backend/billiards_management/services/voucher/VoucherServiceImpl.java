@@ -23,12 +23,23 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * Triển khai quản trị voucher, sinh code và hỗ trợ kiểm tra mức đơn tối thiểu.
+ *
+ * <p>Việc áp giảm vào tổng tiền khi chốt bàn hiện được thực hiện trong
+ * {@code InvoiceServiceImpl}; service này cung cấp các thao tác quản trị và tiện ích tính giảm.</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class VoucherServiceImpl implements VoucherService{
 
     private final VoucherRepository voucherRepository;
     private final ModelMapperConfig modelMapperConfig;
+
+    /**
+     * Tạo voucher với code sinh tự động theo nguồn ({@code A}/{@code M}), loại
+     * ({@code P}/{@code C}), giá trị và ba ký tự ngẫu nhiên.
+     */
     @Override
     public VoucherResponse createVoucher(CreateVoucherRequest request) {
         String voucherCode = "";
@@ -73,6 +84,7 @@ public class VoucherServiceImpl implements VoucherService{
         return convertToResponse(voucher);
     }
 
+    /** Lấy một voucher theo id hoặc báo lỗi nếu không tồn tại. */
     @Override
     public VoucherResponse getVoucherById(Long id) {
         Voucher voucher = voucherRepository.findById(id)
@@ -81,6 +93,7 @@ public class VoucherServiceImpl implements VoucherService{
         return convertToResponse(voucher);
     }
 
+    /** Lấy voucher có trạng thái active và thời điểm kết thúc còn ở tương lai. */
     @Override
     public List<VoucherResponse> getActiveVouchers() {
         List<Voucher> vouchers = voucherRepository.findAllByStatus(VoucherStatus.ACTIVE);
@@ -97,6 +110,9 @@ public class VoucherServiceImpl implements VoucherService{
         return voucherResponses;
     }
 
+    /**
+     * Chỉnh sửa các thuộc tính mutable của voucher: thời hạn, trạng thái và số lượng.
+     */
     @Override
     public VoucherResponse updateVoucher(Long id, UpdateVoucherRequest request) {
         Optional<Voucher> voucher = voucherRepository.findById(id);
@@ -126,6 +142,9 @@ public class VoucherServiceImpl implements VoucherService{
         return modelMapperConfig.modelMapper().map(voucher.get(), VoucherResponse.class);
     }
 
+    /**
+     * Lọc voucher active có ngưỡng tối thiểu không vượt quá tổng hóa đơn truyền vào.
+     */
     @Override
     public List<VoucherResponse> validateVouchers(BigDecimal totalBillAmount) {
         List<Voucher> vouchers = voucherRepository.findAllByStatus(VoucherStatus.ACTIVE);
@@ -140,20 +159,7 @@ public class VoucherServiceImpl implements VoucherService{
         return voucherResponses;
     }
 
-    @Override
-    public BigDecimal calculateDiscount(Long id, BigDecimal totalBillAmount) {
-        Voucher voucher = voucherRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Voucher not found"));
-
-        if (voucher.getType() == VoucherType.CASH)
-            return voucher.getValue().min(voucher.getMaximumValue() != null
-                    ? voucher.getMaximumValue() : voucher.getValue()).min(totalBillAmount);
-        else if (voucher.getType() == VoucherType.PERCENTAGE)
-            return totalBillAmount.multiply(voucher.getValue()).divide(BigDecimal.valueOf(100));
-        else
-            throw new AppException(ErrorCode.INTERNAL_ERROR, "Invalid voucher type");
-    }
-
+    /** Đánh dấu xóa mềm voucher để giữ lịch sử liên kết hóa đơn. */
     @Override
     public void deleteVoucher(Long id) {
         Optional<Voucher> voucheropt = voucherRepository.findById(id);
@@ -164,6 +170,7 @@ public class VoucherServiceImpl implements VoucherService{
         voucherRepository.save(voucher);
     }
 
+    /** Sinh hậu tố ngẫu nhiên giúp code voucher tạo mới ít trùng nhau. */
     private String genRandomCode() {
         String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -177,6 +184,7 @@ public class VoucherServiceImpl implements VoucherService{
         return sb.toString();
     }
 
+    /** Ánh xạ entity voucher sang payload trả về qua REST API. */
     private VoucherResponse convertToResponse (Voucher voucher) {
         return VoucherResponse.builder()
                 .code(voucher.getVoucherCode())

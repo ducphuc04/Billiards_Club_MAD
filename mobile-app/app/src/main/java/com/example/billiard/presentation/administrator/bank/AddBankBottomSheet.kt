@@ -14,6 +14,12 @@ import com.example.billiard.domain.model.CreateBankParam
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
+/**
+ * Form nhập tài khoản ngân hàng mới.
+ *
+ * BIN hiện được ánh xạ cục bộ từ danh sách ngân hàng được hỗ trợ; backend sẽ lưu
+ * tài khoản ở trạng thái chưa active cho tới khi quản lý chọn làm mặc định.
+ */
 class AddBankBottomSheet(
     private val onBankAdded: (CreateBankParam) -> Unit
 ) : BottomSheetDialogFragment() {
@@ -38,6 +44,7 @@ class AddBankBottomSheet(
         return binding.root
     }
 
+    /** Thu thập dữ liệu đã kiểm tra tối thiểu và chuyển yêu cầu tạo về màn cha. */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -54,7 +61,7 @@ class AddBankBottomSheet(
                 return@setOnClickListener
             }
 
-            // Tạm thời map tĩnh các BIN. Trong ứng dụng thực tế, nên gọi API VietQR để lấy danh sách BIN chuẩn
+            // Danh sách BIN đang cố định tại mobile; cần đồng bộ khi danh mục ngân hàng thay đổi.
             val bankBin = when (bankName.uppercase()) {
                 "VIETCOMBANK" -> "970436"
                 "TECHCOMBANK" -> "970407"
@@ -64,17 +71,17 @@ class AddBankBottomSheet(
                 "AGRIBANK" -> "970405"
                 "VIETINBANK" -> "970415"
                 "ACB" -> "970416"
-                else -> "970400" // Mặc định nếu không tìm thấy
+                else -> "970400"
             }
 
             val param = CreateBankParam(
                 bankBin = bankBin,
                 bankAccountNo = accNumber,
                 bankAccountName = accHolder,
-                bankStatus = false, // Mặc định tạo ra chưa được chọn làm phương thức thanh toán ưu tiên
+                bankStatus = false,
                 bankName = bankName,
                 bankShortName = bankName.split(" ").firstOrNull() ?: bankName,
-                bankLogo = "" // Nếu muốn, bạn có thể truyền link ảnh cứng tại đây, hoặc API backend tự bù
+                bankLogo = ""
             )
 
             onBankAdded(param)
@@ -82,12 +89,14 @@ class AddBankBottomSheet(
         }
     }
 
+    /** Gắn danh sách tên ngân hàng cho trường chọn nhanh. */
     private fun setupDropdown() {
         val banks = arrayOf("Vietcombank", "Techcombank", "MB Bank", "VP Bank", "BIDV", "Agribank", "Vietinbank", "ACB")
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, banks)
         binding.actBankSelection.setAdapter(adapter)
     }
 
+    /** Chuẩn hóa tên chủ tài khoản thành chữ hoa trước khi gửi backend. */
     private fun setupInputs() {
         binding.edtAccountHolder.filters = arrayOf(InputFilter.AllCaps())
     }

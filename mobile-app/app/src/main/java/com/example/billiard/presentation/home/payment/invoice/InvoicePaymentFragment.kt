@@ -28,7 +28,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@AndroidEntryPoint // BẮT BUỘC PHẢI CÓ
+/**
+ * Màn hiển thị QR chuyển khoản và xác nhận hoàn tất thanh toán.
+ *
+ * QR hiện được yêu cầu trước khi gọi API chốt hóa đơn; do đó cần lưu ý số tiền
+ * QR có thể chưa phản ánh voucher vừa chọn cho tới khi quy trình backend được đồng nhất.
+ */
+@AndroidEntryPoint
 class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(FragmentInvoicePaymentBinding::inflate) {
 
     private val viewModel: InVoicePaymentViewModel by viewModels()
@@ -38,20 +44,19 @@ class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(Fragm
     private var appliedVoucherId: Long = -1L
     private var bankId: Int = -1
 
+    /** Đọc dữ liệu xem trước, hiển thị số tiền và tải QR theo id hóa đơn. */
     override fun setupViews() {
         val invoiceJson = arguments?.getString("INVOICE_JSON")
         finalTotal = arguments?.getFloat("FINAL_TOTAL") ?: 0.0F
         appliedVoucherId = arguments?.getLong("VOUCHER_ID") ?: -1L
         bankId = arguments?.getInt("BANK_ID") ?: -1
 
-        // Dịch ngược JSON về đối tượng Invoice
         if (!invoiceJson.isNullOrEmpty()) {
             currentInvoice = Gson().fromJson(invoiceJson, Invoice::class.java)
 
-            // 1. Hiển thị thông tin
             bindRealData()
 
-            // 2. Gọi API lấy mã QR ngay lập tức
+            // bankId chỉ kiểm tra rằng đã có cấu hình active; API QR nhận invoice.id.
             if (bankId != -1) {
                 viewModel.loadQrCode(currentInvoice!!.id)
             } else {
@@ -64,6 +69,8 @@ class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(Fragm
 
         setupClickListeners()
     }
+
+    /** Yêu cầu xác nhận khi người dùng thoát trước khi đánh dấu hóa đơn đã trả tiền. */
     private fun confirmExitPayment() {
         showConfirmDialog(
             title = "Hủy thanh toán?",
@@ -75,6 +82,7 @@ class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(Fragm
         }
     }
 
+    /** Gửi request chốt hóa đơn khi nhân viên xác nhận khách đã thanh toán. */
     private fun setupClickListeners() {
         binding.btnBack.setOnClickListener {
            confirmExitPayment()
@@ -83,20 +91,19 @@ class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(Fragm
 
         binding.btnConfirmFinish.setOnClickListener {
             currentInvoice?.let { invoice ->
-                // Ép kiểu ID Voucher (Nếu bằng -1 tức là không dùng voucher -> null)
                 val vId: Int? = if (appliedVoucherId != -1L) appliedVoucherId.toInt() else null
 
-                // Tạo Param để gọi API Update
+                // Backend sử dụng id/voucher/paymentMethod và tự tính lại tiền khi chốt.
                 val param = UpdateInvoiceParam(
                     id = invoice.id,
-                    startTime = parseIsoDate(invoice.startTime), // Dịch String -> Date
-                    endTime = Date(), // Chốt giờ kết thúc là thời điểm bấm thanh toán
+                    startTime = parseIsoDate(invoice.startTime),
+                    endTime = Date(),
                     status = "PAID",
-                    paymentMethod = "CREDIT_CARD", // Chuyển khoản (Có thể truyền động nếu bạn có nút chọn tiền mặt/chuyển khoản)
+                    paymentMethod = "CREDIT_CARD",
                     serviceAmount = invoice.serviceAmount ?: 0.0,
                     productAmount = invoice.productAmount ?: 0.0,
                     taxAmount = invoice.taxAmount,
-                    totalAmount = finalTotal.toDouble(), // Sử dụng tổng tiền ĐÃ ÁP MÃ từ màn trước
+                    totalAmount = finalTotal.toDouble(),
                     voucherId = vId,
                     employeeId = invoice.employeeId,
                     billiardTableId = invoice.billiardTableId
@@ -107,6 +114,7 @@ class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(Fragm
         }
     }
 
+    /** Gắn dữ liệu hóa đơn xem trước vào phần thông tin chuyển khoản. */
     private fun bindRealData() {
         currentInvoice?.let { invoice ->
             binding.tvInvoiceId.text = "#INV-${invoice.id}"
@@ -118,29 +126,27 @@ class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(Fragm
         }
     }
 
+    /** Quan sát kết quả tải QR và thao tác chốt hóa đơn. */
     override fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
 
-                // 1. Lắng nghe API load mã QR
                 launch {
                     viewModel.qrState.collect { state ->
                         when (state) {
                             is Resource.Loading -> {
                                 Log.d("InvoicePayment", "Đang tải mã QR...")
-                                // (Tùy chọn) Hiện ProgressBar xoay xoay ở chỗ mã QR
                                 LoadingUtils.show(requireContext())
                             }
                             is Resource.Success -> {
                                 LoadingUtils.hide()
-                                // Lấy đối tượng VietQr từ API
                                 val vietQrData = state.data
 
-                                // Dùng Glide load link ảnh vào ImageView
+                                // Glide tải URL ảnh do Cloudinary trả về thông qua backend.
                                 Glide.with(requireContext())
                                     .load(vietQrData.qrImageUrl)
-                                    .placeholder(R.drawable.ic_launcher_background) // Ảnh mặc định lúc đang tải
-                                    .error(R.drawable.ic_launcher_foreground) // Ảnh lỗi nếu link hỏng
+                                    .placeholder(R.drawable.ic_launcher_background)
+                                    .error(R.drawable.ic_launcher_foreground)
                                     .into(binding.imgQR)
 
                                 Log.d("InvoicePayment", "Load QR thành công: ${vietQrData.qrImageUrl}")
@@ -154,12 +160,10 @@ class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(Fragm
                     }
                 }
 
-                // 2. Lắng nghe API chốt hóa đơn (Đóng bàn)
                 launch {
                     viewModel.paymentState.collect { state ->
                         when (state) {
                             is Resource.Loading -> {
-                                // TODO: (Tùy chọn) Hiện loading dialog
                                 Log.d("InvoicePayment", "Đang xử lý thanh toán...")
                             }
                             is Resource.Success -> {
@@ -176,17 +180,16 @@ class InvoicePaymentFragment : BaseFragment<FragmentInvoicePaymentBinding>(Fragm
             }
         }
     }
+    /** Quay về trang chủ và loại bỏ các màn thanh toán khỏi back stack. */
     private fun navigateToHomeAndClearStack() {
-        // Điều hướng về HomeFragment và xóa toàn bộ Backstack phía trước
         val navOptions = NavOptions.Builder()
-            .setPopUpTo(R.id.homeFragment, true) // Xóa sạch từ HomeFragment trở đi
+            .setPopUpTo(R.id.homeFragment, true)
             .build()
 
-        // Hoặc đơn giản hơn nếu Action đã được cấu hình popUpTo trong nav_graph
         findNavController().navigate(R.id.homeFragment, null, navOptions)
     }
 
-    // --- HÀM PHỤ TRỢ DỊCH CHUỖI SANG DATE ---
+    /** Chuyển chuỗi thời gian response thành kiểu Date của request mobile. */
     private fun parseIsoDate(dateString: String?): Date? {
         if (dateString.isNullOrEmpty()) return null
         return try {

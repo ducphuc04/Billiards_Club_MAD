@@ -16,10 +16,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel cho màn xem trước thanh toán.
+ *
+ * Tải hóa đơn được backend tính tiền, voucher active và ngân hàng active trước
+ * khi nhân viên chuyển sang màn QR.
+ */
 @HiltViewModel
 class PaymentViewModel @Inject constructor(
     private val getInvoiceByIdUseCase: GetInvoiceByIdUseCase,
-    private val getActiveVouchersUseCase: GetActiveVouchersUseCase, // Tiêm UseCase thật
+    private val getActiveVouchersUseCase: GetActiveVouchersUseCase,
     private val getactiveusecase: getActiveUseCase
 ) : ViewModel() {
 
@@ -32,7 +38,7 @@ class PaymentViewModel @Inject constructor(
     private val _bankState = MutableStateFlow<Resource<Bank>>(Resource.Loading)
     val bankState: StateFlow<Resource<Bank>> = _bankState.asStateFlow()
 
-
+    /** Kiểm tra tài khoản active đang sẵn sàng để backend tạo QR. */
     fun loadActiveBank() {
         viewModelScope.launch {
             getactiveusecase().collect { result ->
@@ -41,22 +47,21 @@ class PaymentViewModel @Inject constructor(
         }
     }
 
-
-        fun loadInvoiceDetail(invoiceId: Int) {
-            viewModelScope.launch {
-                getInvoiceByIdUseCase(invoiceId).collect { result ->
-                    _invoiceState.value = result
-                }
+    /** Lấy chi tiết và tổng tiền xem trước của hóa đơn. */
+    fun loadInvoiceDetail(invoiceId: Int) {
+        viewModelScope.launch {
+            getInvoiceByIdUseCase(invoiceId).collect { result ->
+                _invoiceState.value = result
             }
         }
+    }
 
-        fun loadActiveVouchers() {
-            viewModelScope.launch {
-                // Lấy trực tiếp danh sách Voucher đang hoạt động từ Backend
-                getActiveVouchersUseCase().collect { result ->
-                    _vouchersState.value = result
-                }
+    /** Tải danh sách voucher active đang có để nhân viên lựa chọn. */
+    fun loadActiveVouchers() {
+        viewModelScope.launch {
+            getActiveVouchersUseCase().collect { result ->
+                _vouchersState.value = result
             }
         }
-
+    }
 }

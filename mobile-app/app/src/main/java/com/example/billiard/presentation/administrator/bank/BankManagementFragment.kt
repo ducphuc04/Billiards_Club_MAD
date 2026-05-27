@@ -25,6 +25,7 @@ import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
+/** Màn quản trị tài khoản ngân hàng nhận chuyển khoản của câu lạc bộ. */
 @AndroidEntryPoint
 class BankFragment : BaseFragment<FragmentBankManagementBinding>(FragmentBankManagementBinding::inflate) {
 
@@ -33,25 +34,25 @@ class BankFragment : BaseFragment<FragmentBankManagementBinding>(FragmentBankMan
     private lateinit var bankAdapter: BankAdapter
     private var currentBankList = listOf<Bank>()
 
+    /** Khởi tạo danh sách và form thêm tài khoản. */
     override fun setupViews() {
         binding.btnBack.setOnClickListener { findNavController().popBackStack() }
 
         binding.btnAddBank.setOnClickListener {
             val bottomSheet = AddBankBottomSheet { param ->
-                // Gọi ViewModel tạo tài khoản
                 viewModel.createBank(param)
             }
             bottomSheet.show(childFragmentManager, "AddBankSheet")
         }
 
         setupRecyclerView()
-        // viewModel.loadBanks() tự chạy trong init{} rồi
     }
 
+    /** Quan sát danh sách và kết quả thao tác CRUD từ [BankViewModel]. */
     override fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // 1. Lắng nghe danh sách Ngân hàng
+                // Hiển thị danh sách tài khoản chưa xóa mà backend trả về.
                 launch {
                     viewModel.banksState.collect { state ->
                         when (state) {
@@ -72,7 +73,7 @@ class BankFragment : BaseFragment<FragmentBankManagementBinding>(FragmentBankMan
                     }
                 }
 
-                // 2. Lắng nghe thông báo CRUD (Thêm, Sửa Mặc định, Xóa)
+                // Hiển thị kết quả tạo, chọn mặc định hoặc xóa tài khoản.
                 launch {
                     viewModel.actionState.collect { state ->
                         when (state) {
@@ -97,19 +98,18 @@ class BankFragment : BaseFragment<FragmentBankManagementBinding>(FragmentBankMan
         }
     }
 
+    /** Cấu hình thao tác chọn tài khoản nhận QR duy nhất và xóa tài khoản. */
     private fun setupRecyclerView() {
         bankAdapter = BankAdapter(
             onSetDefaultClick = { clickedBank ->
-                // Do một ứng dụng chỉ được 1 bank làm mặc định để show QRCode, 
-                // Khi User ấn "Chọn Mặc định", ta phải PUT lên API với bankStatus = true (isActive)
-                // Các bank cũ nếu Backend làm chuẩn thì Backend sẽ tự gỡ status các bank kia về false
+                // Backend vô hiệu hóa tài khoản active cũ khi nhận bankStatus = true.
                 val updateParam = UpdateBankParam(
                     id = clickedBank.id,
                     bankBin = clickedBank.bankBin,
                     bankAccountNo = clickedBank.bankAccountNo,
                     bankAccountName = clickedBank.bankAccountName,
-                    bankStatus = true, // Kích hoạt 
-                    employeeId = 0 // Tùy nghiệp vụ bạn lấy từ SessionManager nếu cần
+                    bankStatus = true,
+                    employeeId = 0
                 )
                 viewModel.updateBank(updateParam)
             },
@@ -121,6 +121,7 @@ class BankFragment : BaseFragment<FragmentBankManagementBinding>(FragmentBankMan
         binding.rvBankAccounts.adapter = bankAdapter
     }
 
+    /** Xác nhận trước khi gửi yêu cầu xóa mềm tài khoản. */
     private fun showConfirmDeleteDialog(bank: Bank) {
         val dialog = Dialog(requireContext())
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)

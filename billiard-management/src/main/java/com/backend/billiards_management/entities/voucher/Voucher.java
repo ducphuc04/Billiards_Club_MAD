@@ -9,8 +9,10 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Date;
 
+/**
+ * Cấu hình mã giảm giá có thể gắn vào hóa đơn khi chốt thanh toán.
+ */
 @Entity
 @Table(name = "vouchers")
 @Getter
@@ -20,9 +22,11 @@ import java.util.Date;
 @Builder
 public class Voucher extends BaseEntity {
 
+    /** Mã hiển thị cho người dùng, được backend sinh khi tạo voucher. */
     @Column(name = "voucher_code", unique = true)
     private String voucherCode;
 
+    /** Cách tính giảm: tiền cố định hoặc phần trăm. */
     @Enumerated(EnumType.STRING)
     @Column(name = "type")
     private VoucherType type;
@@ -37,15 +41,7 @@ public class Voucher extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private VoucherStatus status;
-//
-//    @Temporal(TemporalType.TIMESTAMP)
-//    @Column(name = "start_date")
-//    private Date startDate;
-//
-//    @Temporal(TemporalType.TIMESTAMP)
-//    @Column(name = "end_date")
-//    private Date endDate;
-
+    /** Khoảng thời gian voucher được cấu hình có hiệu lực. */
     @Column(name = "start_date")
     private LocalDateTime startDate;
 
@@ -55,9 +51,11 @@ public class Voucher extends BaseEntity {
     @Column(name = "quantity")
     private Integer quantity;
 
+    /** Giá trị hóa đơn tối thiểu cần đạt trước khi chọn voucher. */
     @Column(name = "minimum_amount", precision = 10, scale = 2)
     private BigDecimal minimumAmount;
 
+    /** Trần giảm giá, được luồng hóa đơn áp dụng cho voucher phần trăm. */
     @Column(name = "maximum_amount", precision = 10, scale = 2)
     private BigDecimal maximumValue;
 }

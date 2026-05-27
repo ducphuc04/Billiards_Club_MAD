@@ -9,6 +9,7 @@ import com.example.billiard.domain.model.CreateBankParam
 import com.example.billiard.domain.model.UpdateBankParam
 import com.example.billiard.domain.model.VietQr
 
+/** Chuyển payload ngân hàng API sang model giao diện với giá trị mặc định an toàn. */
 fun BankDto.toDomain(): Bank {
     return Bank(
         id = this.id ?: 0,
@@ -22,6 +23,7 @@ fun BankDto.toDomain(): Bank {
     )
 }
 
+/** Chuyển response VietQR/Cloudinary sang model ảnh QR cho màn thanh toán. */
 fun VietQrDto.toDomain(): VietQr {
     return VietQr(
         qrCode = this.qrCode.orEmpty(),
@@ -29,6 +31,7 @@ fun VietQrDto.toDomain(): VietQr {
     )
 }
 
+/** Tạo request thêm tài khoản từ dữ liệu form quản trị. */
 fun CreateBankParam.toDto(): CreateBankRequest {
     return CreateBankRequest(
         bankBin = this.bankBin,
@@ -41,6 +44,7 @@ fun CreateBankParam.toDto(): CreateBankRequest {
     )
 }
 
+/** Tạo request chọn/cập nhật tài khoản active. */
 fun UpdateBankParam.toDto(): UpdateBankRequest {
     return UpdateBankRequest(
         id = this.id,

@@ -30,6 +30,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Triển khai vòng đời hóa đơn: mở bàn, tính tiền xem trước và chốt thanh toán.
+ *
+ * <p>Tổng hóa đơn được tính từ phí bàn theo khung giá, order detail, VAT 10%
+ * và voucher tùy chọn. Khi hóa đơn được thanh toán, bàn được chuyển về khả dụng.</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class InvoiceServiceImpl implements InvoiceService {
@@ -42,6 +48,9 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private static final BigDecimal TAX_RATE = new BigDecimal("0.10");
 
+    /**
+     * Tạo hóa đơn {@code UNPAID} khi nhân viên mở bàn và chuyển bàn sang {@code RESERVED}.
+     */
     @Override
     @Transactional
     public InvoiceRes createInvoice(CreateInvoiceReq req) {
@@ -75,6 +84,10 @@ public class InvoiceServiceImpl implements InvoiceService {
         return mapToRes(savedInvoice);
     }
 
+    /**
+     * Chốt hóa đơn chưa trả tiền: gắn voucher/phương thức thanh toán, tính lại tổng tiền,
+     * lưu trạng thái {@code PAID} và giải phóng bàn.
+     */
     @Override
     @Transactional
     public InvoiceRes updateInvoice(UpdateInvoiceReq req) {
@@ -129,6 +142,12 @@ public class InvoiceServiceImpl implements InvoiceService {
         return mapToRes(updatedInvoice);
     }
 
+    /**
+     * Tính số tiền hiển thị cho màn chuẩn bị thanh toán tại thời điểm gọi API.
+     *
+     * <p>Implementation hiện đặt {@code endTime} bằng thời điểm đọc rồi tính lại tổng,
+     * vì vậy đây không chỉ là phép đọc dữ liệu thuần túy.</p>
+     */
     @Override
     @Transactional
     public InvoiceRes getInvoiceById(int id) {
@@ -146,6 +165,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         return mapToRes(invoice);
     }
 
+    /** Lấy danh sách hóa đơn chưa xóa mềm để phục vụ quản lý/lịch sử. */
     @Override
     @Transactional
     public List<InvoiceRes> getAllInvoices() {
@@ -157,6 +177,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceResList;
     }
 
+    /** Xóa mềm hóa đơn, xóa mềm các order detail và trả bàn về trạng thái khả dụng. */
     @Override
     @Transactional
     public void deleteInvoice(int id) {
@@ -178,6 +199,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         }
         invoiceRepository.save(invoice);
     }
+    /** Lấy các hóa đơn chưa xóa mềm theo trạng thái được yêu cầu. */
     @Transactional
     @Override
     public List<InvoiceRes> getInvoicesByStatus(String status) {
@@ -190,6 +212,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceResList;
     }
 
+    /** Lấy hóa đơn chưa xóa mềm do nhân viên được chỉ định thực hiện. */
     @Override
     public List<InvoiceRes> getInvoicesByEmployeeId(int employeeId) {
         Employee employee = employeeRepository.findById(employeeId)
@@ -204,6 +227,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceResList;
     }
 
+    /** Tra cứu hóa đơn theo khoảng ngày, giới hạn tối đa 30 ngày để kiểm soát truy vấn. */
     @Override
     public List<InvoiceRes> getInvoicesByRange(LocalDate startDate, LocalDate endDate) {
         if (startDate == null || endDate == null) {
@@ -231,8 +255,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceResList;
     }
 
-    // === Private helper methods ===
-
+    /** Chuyển phương thức thanh toán nhận từ REST request sang enum hợp lệ. */
     private PaymentMethod parsePaymentMethod(String method) {
         if (method == null) return null;
         try {
@@ -243,6 +266,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         }
     }
 
+    /** Chuyển chuỗi trạng thái lọc sang enum thanh toán hợp lệ. */
     private PaymentStatus parsePaymentStatus(String status) {
         if (status == null) return null;
         try {
@@ -253,9 +277,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         }
     }
 
-    /**
-     * Map Invoice entity sang InvoiceRes DTO
-     */
+    /** Map entity hóa đơn và các chi tiết chưa xóa sang DTO trả về mobile. */
     private InvoiceRes mapToRes(Invoice invoice) {
         String employeeName = "";
         int employeeId = 0;
@@ -325,6 +347,12 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .build();
     }
 
+    /**
+     * Đánh dấu thanh toán theo API xác nhận rút gọn hiện có.
+     *
+     * <p>Khác với {@link #updateInvoice(UpdateInvoiceReq)}, phương thức này không
+     * tính lại các khoản tiền hoặc giải phóng bàn.</p>
+     */
     @Override
     public void confirmInvoice(int id) {
         Invoice invoice = invoiceRepository.findById(id)
@@ -339,6 +367,12 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoiceRepository.save(invoice);
     }
 
+    /**
+     * Tính và ghi các thành phần tiền vào entity hóa đơn.
+     *
+     * @param invoice hóa đơn cần tính; đã có thời gian bắt đầu/kết thúc khi tính phí bàn
+     * @param voucher voucher mới chọn khi chốt, hoặc {@code null} để dùng voucher đã gắn
+     */
     private void calculateInvoiceAmounts(Invoice invoice, Voucher voucher) {
         // Lấy danh sách order details của invoice - có thể null khi mới tạo
         List<OrderDetail> orderDetails = invoice.getOrderDetails();
@@ -421,9 +455,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setTotalAmount(totalAmount);
     }
 
-    /**
-     * Tính số tiền giảm giá từ voucher
-     */
+    /** Tính giảm giá cố định hoặc theo phần trăm, có áp trần cho voucher phần trăm. */
     private BigDecimal calculateVoucherDiscount(Voucher voucher, BigDecimal totalAmount) {
         if (voucher.getType() == VoucherType.PERCENTAGE) {
             // Giảm theo phần trăm
@@ -441,6 +473,9 @@ public class InvoiceServiceImpl implements InvoiceService {
         return BigDecimal.ZERO;
     }
 
+    /**
+     * Tính phí sử dụng bàn bằng cách chia thời gian chơi theo các khung giá của loại bàn.
+     */
     private BigDecimal calculateServiceAmountByPriceList(LocalDateTime startDT, LocalDateTime endDT, TableType tableType) {
         List<PriceList> priceLists = pricelistRepository.findByTableType(tableType);
 
@@ -490,9 +525,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         return totalAmount.setScale(2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Kiểm tra xem thời gian hiện tại có nằm trong price range không
-     */
+    /** Kiểm tra thời điểm có thuộc khung giá, bao gồm cả khung chạy qua nửa đêm. */
     private boolean isTimeInPriceRange(LocalTime now, PriceList priceList) {
         LocalTime start = priceList.getStartTime();
         LocalTime end = priceList.getEndTime();
@@ -509,9 +542,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         }
     }
 
-    /**
-     * Tìm thời điểm kết thúc của price range hiện tại
-     */
+    /** Tìm mốc đổi khung giá kế tiếp để chia khoảng tính phí bàn. */
     private long findEndOfCurrentPriceRange(LocalDateTime nowDT, List<PriceList> priceLists) {
         LocalDate today = nowDT.toLocalDate();
         long nowMillis = nowDT.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();

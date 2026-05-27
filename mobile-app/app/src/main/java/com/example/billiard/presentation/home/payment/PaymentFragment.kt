@@ -27,6 +27,11 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+/**
+ * Màn xem trước thanh toán: hiển thị hóa đơn, cho chọn voucher và chuyển sang màn QR.
+ *
+ * Backend vẫn là nguồn xác nhận tổng tiền cuối cùng khi nhận yêu cầu cập nhật hóa đơn.
+ */
 @AndroidEntryPoint
 class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBinding::inflate) {
 
@@ -35,13 +40,14 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
 
     private var invoiceId: Int = -1
     private var availableVouchers: List<Voucher> = emptyList()
-    private var currentInvoice: Invoice? = null // THÊM MỚI: Biến lưu trữ hóa đơn hiện tại
-    private var finalTotalCalculated: Double = 0.0 // THÊM MỚI: Lưu tổng tiền sau khi giảm giá
-    private var subTotal: Double = 0.0 // Tạm tính (Tiền đồ ăn + Tiền giờ)
-    private var taxAmount: Double = 0.0 // Thuế
+    private var currentInvoice: Invoice? = null
+    private var finalTotalCalculated: Double = 0.0
+    private var subTotal: Double = 0.0
+    private var taxAmount: Double = 0.0
     private var currentVoucher: Voucher? = null
     private var bankid: Int = 0
 
+    /** Nhận mã hóa đơn và tải dữ liệu cần cho bước chọn voucher/QR. */
     override fun setupViews() {
         invoiceId = arguments?.getInt("INVOICE_ID") ?: -1
 
@@ -55,6 +61,7 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
         setupClick()
     }
 
+    /** Cấu hình lựa chọn voucher và điều hướng sang trang QR. */
     private fun setupClick() {
         binding.btnBack.setOnClickListener { findNavController().popBackStack() }
 
@@ -82,15 +89,14 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
         binding.btnRemoveVoucher.setOnClickListener { removeVoucher() }
 
         binding.btnConfirmPayment.setOnClickListener {
-            // THÊM MỚI: Đóng gói Invoice và Final Total gửi sang màn kia
             currentInvoice?.let { invoice ->
                 val bundle = Bundle().apply {
-                    // Dùng Gson biến Object thành chuỗi String để truyền đi an toàn
+                    // Dữ liệu hiển thị được chuyển sang màn QR; backend sẽ tính lại khi chốt.
                     putString("INVOICE_JSON", Gson().toJson(invoice))
                     putInt("BANK_ID", bankid)
                     Log.d("PaymentFragment", "Final Total: $finalTotalCalculated")
                     putFloat("FINAL_TOTAL", finalTotalCalculated.toFloat())
-                    putLong("VOUCHER_ID", currentVoucher?.id ?: -1L) // Gửi kèm ID voucher (nếu có)
+                    putLong("VOUCHER_ID", currentVoucher?.id ?: -1L)
                 }
                 findNavController().navigate(R.id.action_paymentFragment_to_invoicePaymentFragment, bundle)
             } ?: run {
@@ -99,11 +105,11 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
         }
     }
 
+    /** Quan sát hóa đơn xem trước, voucher active và trạng thái bank active. */
     override fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
 
-                // 1. Lắng nghe API Hóa Đơn
                 launch {
                     viewModel.invoiceState.collect { state ->
                         if (state is Resource.Success) {
@@ -112,7 +118,6 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
                             val listOrder = invoice.orderDetails ?: emptyList()
                             serviceAdapter.submitList(listOrder)
 
-                            // --- CẬP NHẬT GIAO DIỆN PHẦN THỜI GIAN ---
                             binding.tablenumber.text = "#${invoice.billiardTableId} - ${invoice.billiardTableName}"
 
                             if (!invoice.startTime.isNullOrEmpty()) {
@@ -121,8 +126,7 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
                                 binding.timeplaying.text = "0h 0p"
                             }
 
-                            // --- TÍNH TOÁN TIỀN BẠC ---
-                            // Khắc phục lỗi API: Nếu productAmount bị 0, tự lôi danh sách món ra cộng
+                            // UI dự phòng cộng chi tiết món khi response chưa có productAmount.
                             val calculatedFB = listOrder.sumOf { it.price * it.quantity }.toDouble()
                             val tienDoAn = if ((invoice.productAmount ?: 0.0) > 0) invoice.productAmount!! else calculatedFB
 
@@ -132,7 +136,6 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
                             val servicc = invoice.serviceAmount ?: 0.0
                             binding.tvTotalFBPrice.text = formatCurrency(tienDoAn+servicc)
 
-                            // --- ĐỔ DỮ LIỆU LÊN GIAO DIỆN (Đúng 100% ID XML) ---
                             binding.tvTotalTablePrice.text = formatCurrency(tienGio)
                             binding.tvSubTotal.text = formatCurrency(subTotal)
                             binding.tvVAT.text = formatCurrency(taxAmount)
@@ -142,7 +145,6 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
                     }
                 }
 
-                // 2. Lắng nghe API Voucher
                 launch {
                     viewModel.vouchersState.collect { state ->
                         if (state is Resource.Success) {
@@ -161,6 +163,7 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
         }
     }
 
+    /** Tính thời gian chơi hiển thị từ thời điểm bắt đầu và kết thúc của hóa đơn. */
     private fun calculatePlayTime(startTimeString: String, endTimeString: String?): String {
         try {
             val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
@@ -184,6 +187,7 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
         }
     }
 
+    /** Chọn voucher sau khi kiểm tra ngưỡng tối thiểu ngay trên giao diện. */
     private fun applyVoucher(voucher: Voucher) {
         if (subTotal < voucher.minimumAmount) {
             val minAmountStr = formatCurrency(voucher.minimumAmount)
@@ -205,6 +209,7 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
         Toast.makeText(requireContext(), "Áp dụng mã thành công!", Toast.LENGTH_SHORT).show()
     }
 
+    /** Gỡ voucher đang chọn và tính lại số tiền hiển thị. */
     private fun removeVoucher() {
         currentVoucher = null
         binding.layoutVoucherApplied.visibility = View.GONE
@@ -214,6 +219,12 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
         Toast.makeText(requireContext(), "Đã gỡ mã giảm giá", Toast.LENGTH_SHORT).show()
     }
 
+    /**
+     * Tính tổng tiền hiển thị tại mobile trước khi mở QR.
+     *
+     * Backend tính lại khi chốt hóa đơn; hiện công thức client và backend cần
+     * được đồng nhất trước khi dùng số tiền hiển thị làm số tiền chuyển khoản.
+     */
     private fun calculateFinalTotal() {
         var discountAmount = 0.0
 
@@ -232,15 +243,13 @@ class PaymentFragment : BaseFragment<FragmentPaymentBinding>(FragmentPaymentBind
 
         if (discountAmount > subTotal) discountAmount = subTotal
 
-        // Công thức chuẩn: Tổng = (Tạm tính + Thuế VAT) - Giảm giá
         val finalTotal = (subTotal + taxAmount) - discountAmount
-        finalTotalCalculated = finalTotal // THÊM MỚI: Cập nhật biến toàn cục để truyền đi
-        // --- CẬP NHẬT 2 TEXTVIEW CUỐI CÙNG ---
-        // Sử dụng đúng ID tvDiscountValue bạn vừa thêm vào XML
+        finalTotalCalculated = finalTotal
         binding.tvDiscountValue.text = "- ${formatCurrency(discountAmount)}"
         binding.tvFinalTotal.text = formatCurrency(finalTotal)
     }
 
+    /** Định dạng tiền Việt Nam cho các nhãn trên giao diện. */
     private fun formatCurrency(amount: Double): String {
         return "%,d đ".format(amount.toLong()).replace(',', '.')
     }

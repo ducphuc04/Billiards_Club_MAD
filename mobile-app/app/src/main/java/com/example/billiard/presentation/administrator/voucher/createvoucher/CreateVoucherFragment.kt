@@ -25,24 +25,31 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
+/**
+ * Form tạo hoặc chỉnh sửa voucher.
+ *
+ * Backend tự sinh code khi tạo và chỉ cho phép sửa trạng thái, thời hạn, số lượng
+ * trong request cập nhật hiện tại.
+ */
 @AndroidEntryPoint
 class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(FragmentCreateVoucherBinding::inflate) {
 
     private val viewModel: VoucherViewModel by viewModels()
 
-    // Nhận ID từ màn hình trước. Nếu = -1 là Tạo mới, > -1 là Chỉnh sửa
+    // Nếu không có id, màn hình hoạt động ở chế độ tạo mới.
     private val voucherId: Long by lazy {
         arguments?.getLong("VOUCHER_ID", -1L) ?: -1L
     }
 
-    // Biến lưu thời gian dạng ISO truyền lên Backend (Ko xài TimeZone UTC nữa theo yêu cầu)
+    // Chuỗi LocalDateTime gửi lên backend theo định dạng JSON hiện có.
     private var startTimeIso: String = ""
     private var endTimeIso: String = ""
 
-    // Format ngày chuẩn được yêu cầu "2026-04-13T20:00:00"
+    // Format API dạng "2026-04-13T20:00:00"; format UI chỉ hiển thị ngày.
     private val sdfIso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
     private val sdfUi = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
 
+    /** Chuẩn bị form tạo mới hoặc tải voucher cần chỉnh sửa. */
     override fun setupViews() {
         binding.btnBack.setOnClickListener { findNavController().popBackStack() }
 
@@ -52,15 +59,14 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
         if (voucherId == -1L) {
             setupUIForCreate()
         } else {
-            // Chế độ sửa: Gọi API lấy thông tin chi tiết Voucher
             viewModel.getVoucherById(voucherId)
         }
     }
 
+    /** Quan sát chi tiết voucher và kết quả lưu/xóa. */
     override fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // 1. Lắng nghe dữ liệu khi lấy chi tiết Voucher (Dành cho chế độ Sửa)
                 launch {
                     viewModel.voucherDetailState.collect { state ->
                         if (state is Resource.Success) {
@@ -72,7 +78,6 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
                     }
                 }
 
-                // 2. Lắng nghe trạng thái khi bấm Lưu hoặc Xóa
                 launch {
                     viewModel.actionState.collect { state ->
                         when (state) {
@@ -97,16 +102,17 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
         }
     }
 
+    /** Hiển thị các loại giảm giá cho form nhập. */
     private fun setupDropdown() {
-        // Map với Backend VoucherType: AMOUNT (Giảm cố định VNĐ), PERCENTAGE (Giảm theo % - VD Backend cho phép)
+        // Backend dùng CASH cho giảm cố định và PERCENTAGE cho giảm phần trăm.
         val discountTypes = arrayOf("Giảm cố định (VNĐ)", "Giảm theo phần trăm (%)")
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, discountTypes)
         binding.actDiscountType.setAdapter(adapter)
         binding.actDiscountType.setText(discountTypes[0], false)
     }
 
+    /** Thu thập ngày áp dụng và ngày hết hạn theo định dạng LocalDateTime của backend. */
     private fun setupDatePickers() {
-        // Xử lý chọn ngày bắt đầu
         binding.edtStartTime.setOnClickListener {
             val datePicker = MaterialDatePicker.Builder.datePicker()
                 .setTitleText("Chọn ngày bắt đầu")
@@ -114,17 +120,15 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
                 .build()
 
             datePicker.addOnPositiveButtonClickListener { selection ->
-                // Hiển thị giao diện người dùng
                 binding.edtStartTime.setText(sdfUi.format(Date(selection)))
 
-                // Gán giờ là 00:00:00 cho StartTime
+                // Voucher có hiệu lực từ đầu ngày được chọn.
                 val dateStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(selection))
                 startTimeIso = "${dateStr}T00:00:00"
             }
             datePicker.show(childFragmentManager, "VoucherStartDatePicker")
         }
 
-        // Xử lý chọn ngày kết thúc
         binding.edtExpiry.setOnClickListener {
             val datePicker = MaterialDatePicker.Builder.datePicker()
                 .setTitleText("Chọn ngày hết hạn")
@@ -132,10 +136,9 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
                 .build()
 
             datePicker.addOnPositiveButtonClickListener { selection ->
-                // Hiển thị giao diện người dùng
                 binding.edtExpiry.setText(sdfUi.format(Date(selection)))
 
-                // Gán giờ là 23:59:59 cho EndTime
+                // Voucher hết hạn ở cuối ngày được chọn.
                 val dateStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(selection))
                 endTimeIso = "${dateStr}T23:59:59"
             }
@@ -143,12 +146,12 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
         }
     }
 
+    /** Thiết lập form tạo và gửi request tạo voucher khi dữ liệu hợp lệ. */
     private fun setupUIForCreate() {
         binding.tvHeaderTitle.text = "Tạo voucher mới"
         binding.btnPrimaryAction.text = "Tạo voucher"
         binding.btnDelete.visibility = View.GONE
 
-        // Khởi tạo rỗng
         binding.edtCode.setText("")
         binding.edtValue.setText("")
         binding.edtMinOrder.setText("")
@@ -169,41 +172,42 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
                 return@setOnClickListener
             }
 
+            // TODO: Giá trị giảm cố định hiện gửi AMOUNT, trong khi backend chỉ chấp nhận CASH.
             val type = if (binding.actDiscountType.text.toString().contains("%")) "PERCENTAGE" else "AMOUNT"
 
             val param = CreateVoucherParam(
                 voucherType = type,
                 value = valueStr.toDouble(),
-                source = "MANUAL", // Theo yêu cầu của giao diện bạn gửi
+                source = "MANUAL",
                 status = if (binding.switchActive.isChecked) "ACTIVE" else "INACTIVE",
                 startTime = startTimeIso,
                 endTime = endTimeIso,
                 quantity = limitStr.toInt(),
                 minimumAmount = minOrderStr.toDouble(),
-                maximumValue = null // Chỉ dùng khi là PERCENTAGE muốn giới hạn tối đa
+                maximumValue = null
             )
 
             viewModel.createVoucher(param)
         }
     }
 
+    /** Điền dữ liệu hiện có và chỉ gửi các trường backend cho phép cập nhật. */
     private fun setupUIForEdit(voucher: com.example.billiard.domain.model.Voucher) {
         binding.tvHeaderTitle.text = "Chỉnh sửa voucher"
         binding.btnPrimaryAction.text = "Lưu thay đổi"
         binding.btnDelete.visibility = View.VISIBLE
 
         binding.edtCode.setText(voucher.code)
-        binding.edtCode.isEnabled = false // Không cho phép đổi Mã code sau khi tạo
+        binding.edtCode.isEnabled = false
 
         binding.edtValue.setText(voucher.value.toInt().toString())
-        binding.edtValue.isEnabled = false // Không cho đổi giá trị sau khi tạo
+        binding.edtValue.isEnabled = false
 
         binding.edtMinOrder.setText(voucher.minimumAmount.toInt().toString())
         binding.edtMinOrder.isEnabled = false
 
         binding.edtLimit.setText(voucher.quantity.toString())
 
-        // Xử lý Ngày (Đọc chuỗi "2026-04-13T20:00:00" cắt lấy text hiện UI)
         try {
             val dateStart = sdfIso.parse(voucher.startTime)
             if (dateStart != null) binding.edtStartTime.setText(sdfUi.format(dateStart))
@@ -211,12 +215,11 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
             val dateEnd = sdfIso.parse(voucher.endTime)
             if (dateEnd != null) binding.edtExpiry.setText(sdfUi.format(dateEnd))
         } catch (e: Exception) {
-            // Hiển thị chay nếu bị lỗi format từ DB
+            // Giữ phần ngày để form vẫn đọc được response không đúng định dạng mong đợi.
             binding.edtStartTime.setText(voucher.startTime.take(10)) 
             binding.edtExpiry.setText(voucher.endTime.take(10))
         }
         
-        // Lưu lại chuẩn ISO cũ nếu user không chọn lại ngày mới
         startTimeIso = voucher.startTime
         endTimeIso = voucher.endTime
 
@@ -226,9 +229,8 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
 
         binding.switchActive.isChecked = voucher.status.equals("ACTIVE", ignoreCase = true)
 
-        // Sự kiện Cập nhật
         binding.btnPrimaryAction.setOnClickListener {
-            // Theo API PUT UpdateVoucherRequest: Chỉ cho phép cập nhật status, start, end, quantity
+            // UpdateVoucherRequest chỉ gửi trạng thái, thời gian và số lượng.
             val newQuantityStr = binding.edtLimit.text.toString().trim()
             if (newQuantityStr.isEmpty()) return@setOnClickListener
 
@@ -242,7 +244,6 @@ class CreateVoucherFragment : BaseFragment<FragmentCreateVoucherBinding>(Fragmen
             viewModel.updateVoucher(param)
         }
 
-        // Sự kiện Xóa
         binding.btnDelete.setOnClickListener {
             viewModel.deleteVoucher(voucher.id)
         }
